@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ionbit | Staff Dashboard</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Segoe UI,Arial,sans-serif;
+ background:#f4f5fb;
+ color:#191740;
+}
+header{
+ background:#17134c;
+ color:white;
+ padding:20px 5%;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+}
+.logo{
+ font-size:30px;
+ font-weight:800;
+}
+.logo span{color:#27ddc4}
+.online{color:#45e6ca;font-size:14px}
+main{padding:28px 5%}
+h1{margin:0;font-size:26px}
+.subtitle{color:#777990;margin:7px 0 24px}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:18px;
+ margin-bottom:25px;
+}
+.card{
+ background:white;
+ border-radius:15px;
+ padding:22px;
+ box-shadow:0 4px 15px #17134c08;
+ border-left:5px solid #6246df;
+}
+.card:nth-child(2){border-color:#efa72e}
+.card:nth-child(3){border-color:#19b99e}
+.card:nth-child(4){border-color:#4884ef}
+.card small{color:#74768c}
+.card strong{
+ display:block;
+ font-size:32px;
+ margin-top:10px;
+}
+.workspace{
+ display:grid;
+ grid-template-columns:32% 1fr;
+ gap:18px;
+}
+.panel{
+ background:white;
+ border-radius:16px;
+ overflow:hidden;
+ box-shadow:0 4px 18px #17134c08;
+}
+.heading{
+ padding:18px;
+ border-bottom:1px solid #eeeeF5;
+ font-weight:600;
+}
+#list{
+ max-height:550px;
+ overflow:auto;
+}
+.item{
+ display:block;
+ width:100%;
+ text-align:left;
+ border:0;
+ border-bottom:1px solid #eee;
+ padding:17px;
+ background:white;
+ color:#191740;
+ cursor:pointer;
+}
+.item:hover,.selected{
+ background:#f0edff;
+}
+.item strong{font-size:15px}
+.item small{
+ display:block;
+ color:#87899f;
+ margin-top:8px;
+}
+.badge{
+ float:right;
+ font-size:11px;
+ padding:5px 9px;
+ border-radius:20px;
+ background:#e8efff;
+ color:#3767cb;
+}
+.waiting_human{
+ background:#fff1d4;
+ color:#a86700;
+}
+.human{
+ background:#daf8ef;
+ color:#107c65;
+}
+#summary{
+ background:#f3f0ff;
+ margin:15px;
+ padding:13px;
+ border-radius:10px;
+ font-size:13px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+#messages{
+ height:310px;
+ overflow:auto;
+ padding:18px;
+ background:#f8f9fd;
+}
+.message{
+ width:fit-content;
+ max-width:85%;
+ padding:12px 16px;
+ margin-bottom:12px;
+ border-radius:13px;
+ line-height:1.7;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ font-size:14px;
+}
+.user{
+ background:#3924b8;
+ color:white;
+ margin-left:auto;
+}
+.assistant{
+ background:white;
+ border:1px solid #e4e6f1;
+}
+.staff{
+ background:#d9f8f1;
+ color:#125f55;
+}
+.actions{
+ display:flex;
+ gap:10px;
+ padding:16px;
+ flex-wrap:wrap;
+}
+.actions button{
+ border:0;
+ padding:12px 18px;
+ border-radius:9px;
+ font-weight:600;
+ cursor:pointer;
+}
+#accept{
+ background:#3924b8;
+ color:white;
+}
+#release{
+ background:#18b89e;
+ color:white;
+}
+button:disabled{
+ opacity:.4;
+ cursor:not-allowed;
+}
+#error{
+ color:#b42135;
+ margin-bottom:10px;
+}
+footer{
+ text-align:center;
+ padding:22px;
+ color:#888;
+ font-size:12px;
+}
+@media(max-width:800px){
+ .stats{grid-template-columns:1fr 1fr}
+ .workspace{grid-template-columns:1fr}
+ #list{max-height:260px}
+ main{padding:18px}
+}
+
+#replyForm{
+ display:flex;
+ gap:10px;
+ padding:15px;
+ border-top:1px solid #eee;
+}
+#replyText{
+ flex:1;
+ min-width:0;
+ padding:13px;
+ border:1px solid #ddd;
+ border-radius:10px;
+ font-family:inherit;
+ font-size:14px;
+ outline:none;
+}
+#replyText:focus{
+ border-color:#6246df;
+}
+#sendReply{
+ background:#3924b8;
+ color:white;
+ border:none;
+ border-radius:10px;
+ padding:12px 22px;
+ cursor:pointer;
+ font-weight:600;
+}
+#sendReply:disabled{
+ opacity:.4;
+ cursor:not-allowed;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">i<span>o</span>nbit</div>
+ <div>Customer Support Center</div>
+ <div class="online">● Staff Dashboard</div>
+</header>
+
+<main>
+ <h1>Support Overview</h1>
+ <p class="subtitle">Manage customer conversations across all channels.</p>
+
+ <div id="error"></div>
+
+ <div class="stats">
+  <div class="card">
+   <small>Total Conversations</small>
+   <strong id="total">0</strong>
+  </div>
+  <div class="card">
+   <small>Waiting for Staff</small>
+   <strong id="waiting">0</strong>
+  </div>
+  <div class="card">
+   <small>Active Staff Chats</small>
+   <strong id="active">0</strong>
+  </div>
+  <div class="card">
+   <small>AI Managed</small>
+   <strong id="bot">0</strong>
+  </div>
+ </div>
+
+ <div class="workspace">
+
+  <div class="panel">
+   <div class="heading">Conversations</div>
+   <div style="padding:12px;display:flex;flex-wrap:wrap;gap:8px">
+<select id="filterStatus" aria-label="Status"><option value="">All statuses</option><option value="waiting_human">Waiting</option><option value="human">With staff</option><option value="bot">AI</option><option value="closed">Closed</option></select>
+<select id="filterChannel" aria-label="Channel"><option value="">All channels</option><option value="web">Web</option><option value="telegram">Telegram</option></select></div>
+<div id="list"></div>
+  </div>
+
+  <div class="panel">
+   <div class="heading" id="title">
+    Select a conversation
+   </div>
+
+   <div id="summary" dir="auto">
+    Conversation summary will appear here.
+   </div>
+
+   <div id="messages"></div>
+
+   
+<form id="replyForm">
+ <input id="replyText"
+        dir="auto"
+        placeholder="Type your reply..."
+        maxlength="3000"
+        autocomplete="off"
+        disabled required>
+ <button id="sendReply" disabled>
+  Send Reply
+ </button>
+</form>
+
+<div class="actions">
+    <button id="accept" disabled>Take Over</button>
+    <button id="release" disabled>Return to AI</button>
+   </div>
+  </div>
+ </div>
+</main>
+
+<footer>Ionbit AI Assistant | Staff Portal</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let selected = null;
+let refreshing = false;
+let lastMessages = "";
+
+async function api(path, method="GET"){
+ const response = await fetch("/api/staff" + path, {
+  method,
+  cache:"no-store"
+ });
+
+ if(!response.ok){
+  throw new Error("Request failed: " + response.status);
+ }
+
+ return response.json();
+}
+
+async function refresh(){
+
+ if(refreshing) return;
+ refreshing = true;
+
+ try{
+  const stats = await api("/stats");
+
+  for(const key of ["total","waiting","active","bot"]){
+   $(key).textContent = stats[key];
+  }
+
+  const conversations = await api("/conversations");
+
+  const priority = {
+   waiting_human:0,
+   human:1,
+   bot:2
+  };
+
+  conversations.sort((a,b)=>
+   priority[a.status] - priority[b.status] || Number(b.priority==="high")-Number(a.priority==="high")
+  );
+
+  $("list").replaceChildren();
+
+  for(const c of conversations){
+   if($("filterStatus").value && c.status!==$("filterStatus").value) continue;
+   if($("filterChannel").value && c.channel!==$("filterChannel").value) continue;
+
+   const item = document.createElement("button");
+
+   item.className = "item" +
+    (selected === c.id ? " selected" : "");
+
+   const badge = document.createElement("span");
+   badge.className = "badge " + c.status;
+
+   badge.textContent = ({
+    waiting_human:"Waiting",
+    human:"Staff",
+    bot:"AI"
+   })[c.status];
+
+   const name = document.createElement("strong");
+
+   name.textContent =
+    c.channel.toUpperCase() + " • " + c.id.slice(0,8);
+
+   const date = document.createElement("small");
+   date.textContent = c.updated_at;
+
+   if(c.status==="waiting_human" && c.priority==="high"){
+    badge.textContent="HIGH • Waiting";
+    badge.style.cssText="color:white;background:#b32640;font-weight:bold";
+   }
+   item.append(badge,name,date);
+
+   item.onclick = async ()=>{
+    if(selected !== c.id){
+     $("replyText").value = "";
+     $("replyText").disabled = true;
+     $("sendReply").disabled = true;
+    }
+    selected = c.id;
+    lastMessages = "";
+    try{
+     await loadChat();
+    }catch(e){
+     $("error").textContent = e.message;
+    }
+   };
+
+   $("list").appendChild(item);
+  }
+
+  if(selected) await loadChat();
+
+  $("error").textContent = "";
+
+ }catch(e){
+  $("error").textContent = e.message;
+ }finally{
+  refreshing = false;
+ }
+}
+
+async function loadChat(){
+
+ const id = selected;
+ const data = await api("/conversations/" + id);
+
+ if(selected !== id) return;
+
+ const c = data.conversation;
+
+ $("title").textContent =
+  c.channel.toUpperCase() + " | " + c.status;
+
+ $("summary").textContent =
+  [c.reason,c.priority,c.summary].filter(Boolean).join(" | ");
+
+ $("accept").disabled = c.status !== "waiting_human";
+ $("release").disabled = c.status !== "human";
+ $("replyText").disabled =
+  c.status !== "human" || !["telegram", "web"].includes(c.channel);
+ $("sendReply").disabled =
+  c.status !== "human" || !["telegram", "web"].includes(c.channel) || sendingReply;
+
+
+ const signature = JSON.stringify(data.messages);
+
+ if(signature === lastMessages) return;
+
+ lastMessages = signature;
+
+ $("messages").replaceChildren();
+
+ for(const m of data.messages){
+
+  const div = document.createElement("div");
+
+  div.className = "message " + m.role;
+  div.dir = "auto";
+
+  const label = {
+   user:"Customer",
+   assistant:"AI Assistant",
+   staff:"Staff"
+  }[m.role] || m.role;
+
+  div.textContent = label + "\n" + m.content;
+
+  $("messages").appendChild(div);
+ }
+
+ $("messages").scrollTop = $("messages").scrollHeight;
+}
+
+async function action(type){
+
+ if(!selected) return;
+
+ try{
+  await api(
+   "/conversations/" + selected + "/" + type,
+   "POST"
+  );
+
+  await refresh();
+
+ }catch(e){
+  $("error").textContent = e.message;
+ }
+}
+
+$("accept").onclick = ()=> action("accept");
+$("release").onclick = ()=> action("return");
+
+refresh();
+$("filterStatus").onchange=refresh;
+$("filterChannel").onchange=refresh;
+setInterval(refresh,4000);
+
+let sendingReply = false;
+
+$("replyForm").onsubmit = async event => {
+
+ event.preventDefault();
+
+ const text = $("replyText").value.trim();
+ const cid = selected;
+
+ if(!text || !cid || sendingReply) return;
+
+ sendingReply = true;
+ $("sendReply").disabled = true;
+
+ try{
+
+  const response = await fetch(
+   "/api/staff/conversations/" + cid + "/reply",
+   {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({text})
+   }
+  );
+
+  if(!response.ok){
+   const error = await response.json();
+   throw new Error(error.detail || "Delivery failed");
+  }
+
+  if(selected === cid){
+   $("replyText").value = "";
+   lastMessages = "";
+   await loadChat();
+  }
+
+ }catch(error){
+  alert(error.message);
+ }finally{
+  sendingReply = false;
+  if(selected === cid) await loadChat();
+ }
+};
+
+</script>
+
+</body>
+</html>
